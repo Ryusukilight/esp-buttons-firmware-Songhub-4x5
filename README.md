@@ -23,7 +23,7 @@ You don't need to install Arduino IDE or local flashing tools to use this!
 If you prefer to download and flash the compiled `.bin` file directly, each binary in this repository is a merged, all-in-one image (bootloader, partitions, and application combined) that flashes at offset `0x0`.
 
 ### Available Firmware Files
-* **ESP32-C3 SuperMini:** `ESP32_C3_[filename].bin`
+* **ESP32-C3 SuperMini:** `ESP32_C3_4x5DualMode01.bin`
 * **ESP32 DevKit (30-Pin / 38-Pin):** `ESP32_38_4x5DualMode01.bin`
 
 ### Flashing via Browser Tool (`0x0`)
