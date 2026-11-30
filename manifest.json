@@ -1,0 +1,16 @@
+{
+  "name": "ESP Buttons - SongHub Controller",
+  "version": "1.0.0",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-C3",
+      "parts": [
+        {
+          "path": "YOUR_FIRMWARE_FILE.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}
