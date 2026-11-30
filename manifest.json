@@ -4,19 +4,19 @@
   "new_install_prompt_erase": true,
   "builds": [
     {
-      "chipFamily": "ESP32-C3",
+      "chipFamily": "ESP32",
       "parts": [
         {
-          "path": "ESP32_C3_4x5_DualMode01.bin",
+          "path": "ESP32_38_4x5DualMode01.bin",
           "offset": 0
         }
       ]
     },
     {
-      "chipFamily": "ESP32-32",
+      "chipFamily": "ESP32-C3",
       "parts": [
         {
-          "path": "ESP32_38_4x5DualMode01.bin",
+          "path": "ESP32_C3_4x5_DualMode01.bin",
           "offset": 0
         }
       ]
