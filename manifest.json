@@ -1,5 +1,5 @@
 {
-  "name": "ESP Buttons - SongHub Controller",
+  "name": "ESP Buttons C3 - SongHub Controller",
   "version": "1.0.0",
   "new_install_prompt_erase": true,
   "builds": [
@@ -8,6 +8,23 @@
       "parts": [
         {
           "path": "https://github.com/Ryusukilight/esp-buttons-firmware-Songhub-4x5/blob/main/ESP32_C3_4x5_DualMode01.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}
+
+{
+  "name": "ESP Buttons 38-30Pins- SongHub Controller",
+  "version": "1.0.0",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-32",
+      "parts": [
+        {
+          "path": "https://github.com/Ryusukilight/esp-buttons-firmware-Songhub-4x5/blob/main/ESP32_38_4x5DualMode01.bin",
           "offset": 0
         }
       ]
