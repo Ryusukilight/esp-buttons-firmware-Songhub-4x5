@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP Buttons Web Flasher</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 16px; }
+  </style>
+</head>
+<body>
+  <h1>ESP Buttons Web Flasher</h1>
+  <p>Plug in your board via USB, open Chrome or Edge, and click the button below.</p>
+  <esp-web-install-button manifest="manifest.json">
+    <button slot="activate">CONNECT &amp; INSTALL</button>
+  </esp-web-install-button>
+</body>
+</html>
