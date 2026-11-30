@@ -12,7 +12,7 @@ You don't need to install Arduino IDE or local flashing tools to use this!
 
 1. Plug your **ESP32** or **ESP32-C3** into your computer using a data-capable USB cable.
 2. Open **Google Chrome** or **Microsoft Edge**.
-3. Go to the Web Flasher page: [**Click Here to Flash**](https://github.com/Ryusukilight/esp-buttons-firmware-Songhub-4x5/blob/main/flash.html) *(replace with your link)*
+3. Go to the Web Flasher page: [**Click Here to Flash**](https://ryusukilight.github.io/esp-buttons-firmware-Songhub-4x5/flash.html)
 4. Click the **CONNECT & INSTALL** button, select your board's COM port, and follow the on-screen prompt.
 5. Once complete, press **RESET (`EN`)** on your board (or unplug and replug the USB cable).
 
