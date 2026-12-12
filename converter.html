@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SongHub XLS to TSV Converter</title>
+    <!-- Load SheetJS to read Excel files in the browser -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #121212; color: #fff; padding: 20px; max-width: 600px; margin: auto; }
+        h2 { color: #64D2FF; }
+        .card { background: #1e1e1e; padding: 20px; border-radius: 10px; border: 1px solid #333; margin-bottom: 20px; }
+        input[type="file"] { display: block; margin: 15px 0; color: #ccc; }
+        button { background: #4CAF50; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; }
+        button:hover { background: #45a049; }
+        button:disabled { background: #555; cursor: not-allowed; }
+        #status { margin-top: 15px; font-size: 14px; line-height: 1.5; color: #aaa; white-space: pre-wrap; font-family: monospace; }
+        .error { color: #FF453A; }
+        .success { color: #30D158; }
+    </style>
+</head>
+<body>
+
+    <h2>SongHub XLS to TSV Converter</h2>
+    
+    <div class="card">
+        <p>Select your <b>songhub_prebuilt_songlist.xls</b> file below to generate <code>songs.tsv</code>.</p>
+        
+        <input type="file" id="fileInput" accept=".xls,.xlsx">
+        <button id="convertBtn" disabled>Convert to songs.tsv</button>
+        <div id="status"></div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const convertBtn = document.getElementById('convertBtn');
+        const statusDiv = document.getElementById('status');
+
+        fileInput.addEventListener('change', () => {
+            convertBtn.disabled = fileInput.files.length === 0;
+            statusDiv.innerHTML = '';
+        });
+
+        convertBtn.addEventListener('click', () => {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            statusDiv.className = '';
+            statusDiv.innerHTML = 'Reading file...';
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    const sheetName = "Song List";
+                    if (!workbook.Sheets[sheetName]) {
+                        throw new Error(`ERROR: Sheet "${sheetName}" not found.`);
+                    }
+
+                    // Read rows as raw arrays to mimic pandas behavior
+                    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, defval: "" });
+                    if (rows.length < 2) throw new Error("Sheet is empty or missing data.");
+
+                    // Get headers from the first row
+                    const headers = rows[0].map(h => String(h).trim().toUpperCase());
+                    const numIdx = headers.indexOf("NUMBER");
+                    const titleIdx = headers.indexOf("TITLE");
+                    const artistIdx = headers.indexOf("ARTIST");
+
+                    if (numIdx === -1 || titleIdx === -1 || artistIdx === -1) {
+                        throw new Error("Could not find NUMBER, TITLE, or ARTIST columns.");
+                    }
+
+                    // --- MIMIC PYTHON LOGIC EXACTLY ---
+                    const _WS = /[\t\r\n]+/g;
+                    const clean = (s) => {
+                        let str = (s === null || s === undefined) ? "" : String(s);
+                        return str.replace(_WS, " ").trim();
+                    };
+
+                    let written = 0;
+                    let skipped = 0;
+                    let warn_nonnumeric = [];
+                    let warn_long = [];
+                    let tsvContent = "";
+
+                    // Start from row 1 (index 1) to skip headers
+                    for (let i = 1; i < rows.length; i++) {
+                        const row = rows[i];
+                        if (!row || row.length === 0) continue;
+
+                        let raw_code = row[numIdx] !== undefined ? String(row[numIdx]) : "";
+                        let raw_title = row[titleIdx] !== undefined ? String(row[titleIdx]) : "";
+                        let raw_artist = row[artistIdx] !== undefined ? String(row[artistIdx]) : "";
+
+                        // code = (raw_code or "").strip()
+                        let code = raw_code.trim();
+                        // title = clean(raw_title)
+                        let title = clean(raw_title);
+                        // artist = clean(raw_artist)
+                        let artist = clean(raw_artist);
+
+                        // if not code: skipped += 1; continue
+                        if (code === "") {
+                            skipped++;
+                            continue;
+                        }
+
+                        // line = f"{code}\t{title}\t{artist}\n"
+                        let line = code + "\t" + title + "\t" + artist + "\n";
+                        
+                        // nbytes = len(line.encode("utf-8"))
+                        let nbytes = new TextEncoder().encode(line).length;
+                        
+                        // if nbytes > 200: warn_long...
+                        if (nbytes > 200) {
+                            warn_long.push({ idx: i, code: code, nbytes: nbytes });
+                        }
+
+                        // if not code.isdigit(): warn_nonnumeric...
+                        if (!/^\d+$/.test(code)) {
+                            warn_nonnumeric.push({ idx: i, code: code });
+                        }
+
+                        tsvContent += line;
+                        written++;
+                    }
+
+                    // --- GENERATE THE CONSOLE OUTPUT (Mimicking Python Print) ---
+                    let outMsg = `rows in sheet: ${rows.length - 1}\n`;
+                    outMsg += `wrote ${written} songs -> songs.tsv\n`;
+                    outMsg += `  skipped blank code : ${skipped}\n`;
+                    outMsg += `  non-numeric codes  : ${warn_nonnumeric.length}  (firmware will SKIP these)\n`;
+                    
+                    for (let j = 0; j < Math.min(warn_nonnumeric.length, 20); j++) {
+                        outMsg += `    row ${warn_nonnumeric[j].idx + 1}: '${warn_nonnumeric[j].code}'\n`;
+                    }
+                    
+                    if (warn_long.length > 0) {
+                        outMsg += `  lines >200 bytes   : ${warn_long.length}\n`;
+                        for (let j = 0; j < Math.min(warn_long.length, 10); j++) {
+                            outMsg += `    row ${warn_long[j].idx + 1} code='${warn_long[j].code}' ${warn_long[j].nbytes}B\n`;
+                        }
+                    }
+
+                    // Create Download
+                    const blob = new Blob([tsvContent], { type: 'text/tab-separated-values' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = "songs.tsv";
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+
+                    statusDiv.className = 'success';
+                    statusDiv.innerText = outMsg + "\nFile downloaded successfully!";
+
+                } catch (error) {
+                    statusDiv.className = 'error';
+                    statusDiv.innerText = `ERROR: ${error.message}`;
+                }
+            };
+            reader.onerror = () => {
+                statusDiv.className = 'error';
+                statusDiv.innerText = 'Error reading file from disk.';
+            };
+            reader.readAsArrayBuffer(file);
+        });
+    </script>
+</body>
+</html>
