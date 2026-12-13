@@ -1,6 +1,6 @@
 {
   "name": "ESP Buttons",
-  "version": "9.17",
+  "version": "9.18",
   "builds": [
     {
       "chipFamily": "ESP32-C3",
