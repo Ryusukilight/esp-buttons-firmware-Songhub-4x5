@@ -6,14 +6,57 @@
   <title>ESP Buttons Web Flasher</title>
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 16px; }
+    body { font-family: Arial, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 16px; color: #333; }
+    .container { text-align: center; padding: 20px; border: 1px solid #ccc; border-radius: 8px; background: #f9f9f9; }
+    .warning { color: #d32f2f; font-weight: bold; margin-bottom: 20px; }
+    button { background: #2196F3; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #1976D2; }
   </style>
 </head>
 <body>
-  <h1>ESP Buttons Web Flasher</h1>
-  <p>Plug in your board via USB, open Chrome or Edge, and click the button below.</p>
-  <esp-web-install-button manifest="manifest.json">
-    <button slot="activate">CONNECT &amp; INSTALL</button>
-  </esp-web-install-button>
+  <div class="container">
+    <h1>ESP Buttons Web Flasher (v9.18)</h1>
+    <p class="warning">⚠️ IMPORTANT: Before flashing, make sure your board is connected and NO OTHER tabs (like Arduino IDE or other flashers) are using the COM port.</p>
+    <p>Plug in your board via USB, open Chrome or Edge, and click the button below.</p>
+    
+    <!-- We don't use a physical manifest file anymore. We set it via JS -->
+    <esp-web-install-button id="flasher">
+      <button slot="activate">CONNECT &amp; INSTALL</button>
+    </esp-web-install-button>
+  </div>
+
+  <script>
+    // This dynamically creates the manifest in memory.
+    // It looks for the .bin files in the SAME folder as this HTML file.
+    // THIS PREVENTS CORS ERRORS AND 404s from GitHub Releases.
+    
+    const manifestData = {
+      "name": "ESP Buttons",
+      "version": "9.18",
+      "builds": [
+        {
+          "chipFamily": "ESP32-C3",
+          "parts": [
+            { "path": "ESP32_C3_4x5_DualMode01.bin", "offset": 0 }
+          ]
+        },
+        {
+          "chipFamily": "ESP32",
+          "parts": [
+            { "path": "ESP32_38_4x5DualMode01.bin", "offset": 0 }
+          ]
+        }
+      ]
+    };
+
+    // Convert the JSON object to a data URL
+    const manifestString = JSON.stringify(manifestData);
+    const blob = new Blob([manifestString], { type: 'application/json' });
+    const manifestUrl = URL.createObjectURL(blob);
+
+    // Tell the flasher button to use this in-memory manifest
+    const flasher = document.getElementById('flasher');
+    flasher.setAttribute('manifest', manifestUrl);
+  </script>
 </body>
 </html>
