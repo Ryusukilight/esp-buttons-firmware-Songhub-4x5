@@ -1,24 +1,17 @@
 {
-  "name": "ESP Buttons - SongHub Controller",
-  "version": "1.0.0",
-  "new_install_prompt_erase": true,
+  "name": "ESP Buttons",
+  "version": "9.17",
   "builds": [
-    {
-      "chipFamily": "ESP32",
-      "parts": [
-        {
-          "path": "ESP32_38_4x5DualMode01.bin",
-          "offset": 0
-        }
-      ]
-    },
     {
       "chipFamily": "ESP32-C3",
       "parts": [
-        {
-          "path": "ESP32_C3_4x5_DualMode01.bin",
-          "offset": 0
-        }
+        { "path": "https://github.com/.../releases/download/v9.17/ESP32_C3_4x5_DualMode01.bin", "offset": 0 }
+      ]
+    },
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        { "path": "https://github.com/.../releases/download/v9.17/ESP32_38_4x5DualMode01.bin", "offset": 0 }
       ]
     }
   ]
